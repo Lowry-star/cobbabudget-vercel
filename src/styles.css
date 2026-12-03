@@ -1,0 +1,244 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * Keep every @import in this top block. Web fonts load via <link> in src/routes/__root.tsx.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system: "COBBA Budget ledger" — warm paper, deep ink-green, marigold highlights.
+ * Budget groups have their own tokens: --needs, --wants, --savings, --unplanned.
+ */
+
+@theme inline {
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-line: var(--ink-line);
+  --color-needs: var(--needs);
+  --color-wants: var(--wants);
+  --color-savings: var(--savings);
+  --color-unplanned: var(--unplanned);
+  --color-positive: var(--positive);
+
+  --shadow-paper: var(--shadow-paper-value);
+  --shadow-lift: var(--shadow-lift-value);
+}
+
+:root {
+  --radius: 0.5rem;
+  --background: oklch(0.968 0.016 86);
+  --foreground: oklch(0.25 0.04 162);
+  --card: oklch(0.99 0.008 88);
+  --card-foreground: oklch(0.25 0.04 162);
+  --popover: oklch(0.99 0.008 88);
+  --popover-foreground: oklch(0.25 0.04 162);
+  --primary: oklch(0.38 0.075 160);
+  --primary-foreground: oklch(0.97 0.02 88);
+  --secondary: oklch(0.93 0.024 86);
+  --secondary-foreground: oklch(0.28 0.045 162);
+  --muted: oklch(0.935 0.018 86);
+  --muted-foreground: oklch(0.5 0.03 155);
+  --accent: oklch(0.83 0.145 80);
+  --accent-foreground: oklch(0.25 0.04 162);
+  --destructive: oklch(0.56 0.17 35);
+  --destructive-foreground: oklch(0.98 0.01 88);
+  --border: oklch(0.87 0.025 86);
+  --input: oklch(0.84 0.028 86);
+  --ring: oklch(0.55 0.09 160);
+  --chart-1: oklch(0.45 0.085 160);
+  --chart-2: oklch(0.78 0.145 75);
+  --chart-3: oklch(0.55 0.09 235);
+  --chart-4: oklch(0.6 0.13 35);
+  --chart-5: oklch(0.7 0.05 120);
+  --sidebar: oklch(0.96 0.016 86);
+  --sidebar-foreground: oklch(0.25 0.04 162);
+  --sidebar-primary: oklch(0.38 0.075 160);
+  --sidebar-primary-foreground: oklch(0.97 0.02 88);
+  --sidebar-accent: oklch(0.93 0.024 86);
+  --sidebar-accent-foreground: oklch(0.28 0.045 162);
+  --sidebar-border: oklch(0.87 0.025 86);
+  --sidebar-ring: oklch(0.55 0.09 160);
+
+  --ink: oklch(0.27 0.045 162);
+  --ink-foreground: oklch(0.96 0.022 88);
+  --ink-muted: oklch(0.75 0.03 140);
+  --ink-line: oklch(0.38 0.045 162);
+  --needs: oklch(0.47 0.085 160);
+  --wants: oklch(0.79 0.145 76);
+  --savings: oklch(0.56 0.095 235);
+  --unplanned: oklch(0.86 0.025 86);
+  --positive: oklch(0.5 0.11 155);
+
+  --shadow-paper-value: 0 1px 0 oklch(0.85 0.03 86), 0 12px 30px -18px oklch(0.3 0.05 160 / 0.35);
+  --shadow-lift-value: 0 24px 60px -28px oklch(0.25 0.05 160 / 0.55);
+}
+
+.dark {
+  --background: oklch(0.2 0.03 162);
+  --foreground: oklch(0.95 0.02 88);
+  --card: oklch(0.24 0.035 162);
+  --card-foreground: oklch(0.95 0.02 88);
+  --popover: oklch(0.24 0.035 162);
+  --popover-foreground: oklch(0.95 0.02 88);
+  --primary: oklch(0.83 0.145 80);
+  --primary-foreground: oklch(0.22 0.03 162);
+  --secondary: oklch(0.3 0.035 162);
+  --secondary-foreground: oklch(0.95 0.02 88);
+  --muted: oklch(0.3 0.035 162);
+  --muted-foreground: oklch(0.75 0.03 140);
+  --accent: oklch(0.83 0.145 80);
+  --accent-foreground: oklch(0.22 0.03 162);
+  --destructive: oklch(0.66 0.17 35);
+  --destructive-foreground: oklch(0.98 0.01 88);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.7 0.09 160);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    background-image: radial-gradient(
+      circle at 1px 1px,
+      oklch(0.25 0.04 162 / 0.06) 1px,
+      transparent 0
+    );
+    background-size: 22px 22px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: 0;
+  }
+}
+
+@utility figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+@utility paper {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-paper-value);
+}
+
+@utility ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2.75rem,
+    var(--border) 2.75rem,
+    var(--border) calc(2.75rem + 1px)
+  );
+}
+
+/* Google sign-in button: brand colors required by Google's branding guidelines. */
+@utility btn-google {
+  background-color: #ffffff;
+  color: #1f1f1f;
+  border: 1px solid #747775;
+  font-weight: 500;
+  &:hover {
+    background-color: #f8f8f8;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@utility animate-rise {
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@utility animate-grow {
+  transform-origin: left;
+  animation: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
