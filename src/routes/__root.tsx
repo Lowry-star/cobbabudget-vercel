@@ -123,6 +123,57 @@ function RootComponent() {
   const router = useRouter();
 
   useEffect(() => {
+    const key = "cobba:last-activity";
+    const timeout = 10 * 60 * 1000;
+    let signedIn = false;
+    let expiring = false;
+    let lastActivity = Date.now();
+    const remember = () => {
+      lastActivity = Date.now();
+      try { localStorage.setItem(key, String(lastActivity)); } catch { /* Use this tab's clock. */ }
+    };
+    const check = () => {
+      if (!signedIn || expiring) return;
+      try { lastActivity = Math.max(lastActivity, Number(localStorage.getItem(key)) || 0); } catch { /* Use this tab's clock. */ }
+      if (Date.now() - lastActivity < timeout) return;
+      expiring = true;
+      queryClient.clear();
+      void supabase.auth.signOut({ scope: "local" }).finally(() => {
+        window.location.replace("/auth");
+      });
+    };
+    const activity = () => {
+      check();
+      if (signedIn && !expiring) remember();
+    };
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      const wasSignedIn = signedIn;
+      signedIn = !!session;
+      if (event === "SIGNED_IN" && session && !wasSignedIn && !expiring) remember();
+      if (event === "INITIAL_SESSION" && session) {
+        try { lastActivity = Number(localStorage.getItem(key)) || Date.now(); } catch { /* Use this tab's clock. */ }
+        check();
+        if (!expiring) {
+          try { localStorage.setItem(key, String(lastActivity)); } catch { /* Use this tab's clock. */ }
+        }
+      }
+      if (event === "SIGNED_OUT") queryClient.clear();
+    });
+    const events = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
+    events.forEach((event) => window.addEventListener(event, activity, { passive: true }));
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    const interval = window.setInterval(check, 1000);
+    return () => {
+      data.subscription.unsubscribe();
+      events.forEach((event) => window.removeEventListener(event, activity));
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+      window.clearInterval(interval);
+    };
+  }, [queryClient]);
+
+  useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
