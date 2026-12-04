@@ -215,6 +215,9 @@ function AuthPage() {
               </>
             )}
           </p>
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            <a href="/privacy" className="underline underline-offset-4 hover:text-foreground">Privacy Policy</a>
+          </p>
         </div>
       </main>
     </div>
