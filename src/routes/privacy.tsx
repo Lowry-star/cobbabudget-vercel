@@ -83,7 +83,7 @@ function PrivacyPolicy() {
           <h1 className="text-3xl font-semibold sm:text-4xl">Privacy Policy</h1>
           <p className="mt-2 text-sm text-muted-foreground">Effective date: 4 December 2026</p>
         </header>
-        <p>COBBA Budget is a personal budgeting app operated by Amaniampong Asirifi Sylvester, available at <a className="text-primary underline" href="https://budget.cobbaitconsult.com">budget.cobbaitconsult.com</a>. This policy explains how we collect, use, store, and share information when you use the app.</p>
+        <p>COBBA Budget is a personal budgeting app operated by COBBA IT Consult, available at <a className="text-primary underline" href="https://budget.cobbaitconsult.com">budget.cobbaitconsult.com</a>. This policy explains how we collect, use, store, and share information when you use the app.</p>
         <p>For privacy questions or requests, contact <a className="text-primary underline" href="mailto:admin@cobbaitconsult.com">admin@cobbaitconsult.com</a>.</p>
         {sections.map((section) => (
           <section key={section.title}>
@@ -95,7 +95,7 @@ function PrivacyPolicy() {
         ))}
         <section>
           <h2 className="mb-3 text-xl font-semibold">Contact</h2>
-          <p>COBBA Budget<br />Amaniampong Asirifi Sylvester<br /><a className="text-primary underline" href="mailto:admin@cobbaitconsult.com">admin@cobbaitconsult.com</a></p>
+          <p>COBBA Budget<br />COBBA IT Consult<br /><a className="text-primary underline" href="mailto:admin@cobbaitconsult.com">admin@cobbaitconsult.com</a></p>
         </section>
       </article>
       <nav className="mt-10 border-t pt-6"><Link className="text-primary underline" to="/auth">Back to sign in</Link></nav>
