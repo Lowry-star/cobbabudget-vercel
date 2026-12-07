@@ -11,6 +11,8 @@ import { SalaryHero } from "@/components/budget/SalaryHero";
 import { PlanSection } from "@/components/budget/PlanSection";
 import { ExpenseLog } from "@/components/budget/ExpenseLog";
 import { StartMonth } from "@/components/budget/StartMonth";
+import { BudgetTools } from "@/components/budget/BudgetTools";
+import { InstallApp } from "@/components/budget/InstallApp";
 import { useBudgetAction } from "@/hooks/use-budget-action";
 import { supabase } from "@/integrations/supabase/client";
 import { SPLIT_RULES, applySplitRule, getRule, monthKey, monthLabel, shiftMonth, summarize } from "@/lib/budget";
@@ -215,6 +217,8 @@ function BudgetPage() {
             </div>
           </div>
         )}
+        <BudgetTools bundle={bundle} month={m} currency={currency} userId={user.id} email={user.email ?? ""} onCurrency={changeCurrency} />
+        <InstallApp />
       </main>
     </div>
   );

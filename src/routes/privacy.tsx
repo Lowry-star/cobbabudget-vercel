@@ -15,7 +15,7 @@ const sections = [
     paragraphs: [
       "We collect information you provide when you create an account or use the app, including:",
       "Account information: your email address and authentication details. When you sign in with Google, we receive basic account information such as your account identifier, email address, name, and profile picture, depending on what Google provides.",
-      "Budget information: salary amounts, monthly budgets, categories, planned spending, savings allocations, expenses, dates, notes, and currency preferences.",
+      "Budget information: salary amounts, monthly budgets, categories, planned spending, savings allocations, expenses, dates, notes, currency preferences, recurring expense templates, savings goals and contributions, and reminder preferences.",
       "Support information: information you choose to include when contacting us.",
       "Our hosting and authentication providers may also process technical information, such as IP addresses, browser information, request timestamps, and error or security logs.",
       "COBBA Budget does not require your bank login details or payment-card information.",
@@ -33,6 +33,7 @@ const sections = [
     paragraphs: [
       "The app uses browser storage to maintain your sign-in session, remember the destination after sign-in, and record recent activity for the automatic inactivity logout.",
       "These features help the app function. Clearing browser storage may sign you out. COBBA Budget does not use advertising trackers in its current application code.",
+      "If you install the app, its service worker caches public icons and an offline notice. Private account pages, budgets, and API responses are not cached by the service worker. Optional browser notifications require your permission and show only while the app is open or when you return after a scheduled reminder time.",
     ],
   },
   {
@@ -55,7 +56,7 @@ const sections = [
     title: "Retention and deletion",
     paragraphs: [
       "We retain account and budget information while your account remains active and as needed to provide the service.",
-      "You can edit or remove budget records using the controls available in the app. To request account deletion or assistance with accessing, correcting, or deleting your information, email admin@cobbaitconsult.com.",
+      "You can edit or remove budget records, download your account data, and delete your account in the app's account settings. Account deletion requires a recent sign-in and removes your saved budgets, expenses, goals, and preferences. For assistance with accessing, correcting, or deleting your information, email admin@cobbaitconsult.com.",
       "We may ask you to verify account ownership before acting on a request. Some information may remain temporarily in backups or operational logs, or be retained where necessary for legal or security reasons.",
     ],
   },
@@ -81,7 +82,7 @@ function PrivacyPolicy() {
       <article className="mt-10 space-y-8 leading-relaxed">
         <header>
           <h1 className="text-3xl font-semibold sm:text-4xl">Privacy Policy</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Effective date: 4 December 2026</p>
+          <p className="mt-2 text-sm text-muted-foreground">Effective date: 5 December 2026</p>
         </header>
         <p>COBBA Budget is a personal budgeting app operated by COBBA IT Consult, available at <a className="text-primary underline" href="https://budget.cobbaitconsult.com">budget.cobbaitconsult.com</a>. This policy explains how we collect, use, store, and share information when you use the app.</p>
         <p>For privacy questions or requests, contact <a className="text-primary underline" href="mailto:admin@cobbaitconsult.com">admin@cobbaitconsult.com</a>.</p>

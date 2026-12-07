@@ -34,14 +34,23 @@ export const monthQuery = (key: string) =>
   queryOptions({
     queryKey: ["month", key],
     queryFn: async (): Promise<MonthBundle | null> => {
+      const recurring = await supabase.rpc("apply_recurring_expenses", { p_month: key });
+      if (recurring.error) throw recurring.error;
       const { data, error } = await supabase
         .from("budget_months")
-        .select("*, budget_categories(*), expenses(*)")
+        .select("*, budget_categories(*)")
         .eq("month", key)
         .maybeSingle();
       if (error) throw error;
       if (!data) return null;
-      const { budget_categories, expenses, ...month } = data;
+      const expenses: ExpenseRow[] = [];
+      for (let start = 0; ; start += 500) {
+        const page = await supabase.from("expenses").select("*").eq("month_id", data.id).order("id").range(start, start + 499);
+        if (page.error) throw page.error;
+        expenses.push(...page.data);
+        if (page.data.length < 500) break;
+      }
+      const { budget_categories, ...month } = data;
       return {
         month: { ...month, salary: Number(month.salary) },
         categories: budget_categories

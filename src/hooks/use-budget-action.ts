@@ -6,7 +6,10 @@ export function useBudgetAction<TArgs>(month: string, fn: (args: TArgs) => Promi
   const qc = useQueryClient();
   return useMutation({
     mutationFn: fn,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["month", month] }),
+    onSuccess: () => Promise.all([
+      qc.invalidateQueries({ queryKey: ["month", month] }),
+      qc.invalidateQueries({ queryKey: ["history"] }),
+    ]),
     onError: (e: Error) => toast.error(e.message || "Couldn't save that change"),
   });
 }
