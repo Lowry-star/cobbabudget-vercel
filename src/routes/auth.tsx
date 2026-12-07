@@ -19,9 +19,7 @@ export const Route = createFileRoute("/auth")({
   beforeLoad: async ({ search }) => {
     const { data } = await supabase.auth.getSession();
     if (data.session) {
-      const stored = sessionStorage.getItem("cobba:next") ?? undefined;
-      sessionStorage.removeItem("cobba:next");
-      throw redirect({ to: safePath(search.redirect ?? stored) });
+      throw redirect({ to: safePath(search.redirect) });
     }
   },
   head: () => ({
@@ -92,14 +90,15 @@ function AuthPage() {
   }
 
   async function social(provider: "google") {
-    sessionStorage.setItem("cobba:next", next);
     try {
       const { error } = await supabase.auth.signInWithOAuth({
-        provider, options: { redirectTo: window.location.origin + "/auth" },
+        provider,
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(next)}`,
+        },
       });
       if (error) throw error;
     } catch (error) {
-      sessionStorage.removeItem("cobba:next");
       toast.error(error instanceof Error ? error.message : "Sign-in failed");
     }
   }
