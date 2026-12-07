@@ -76,6 +76,9 @@ function createSupabaseClient() {
       storage: browserStorage(),
       persistSession: true,
       autoRefreshToken: true,
+      // The callback route exchanges PKCE codes explicitly so it can display the
+      // real exchange error and avoid racing an automatic URL-based exchange.
+      detectSessionInUrl: false,
     },
   });
 }
@@ -90,4 +93,3 @@ export const supabase = new Proxy({} as ReturnType<typeof createSupabaseClient>,
     return Reflect.get(_supabase, prop, receiver);
   },
 });
-
