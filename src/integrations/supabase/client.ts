@@ -76,8 +76,8 @@ function createSupabaseClient() {
       storage: browserStorage(),
       persistSession: true,
       autoRefreshToken: true,
-      // The callback route exchanges PKCE codes explicitly so it can display the
-      // real exchange error and avoid racing an automatic URL-based exchange.
+      // PKCE returns a short-lived code that the callback route exchanges once.
+      flowType: "pkce",
       detectSessionInUrl: false,
     },
   });
