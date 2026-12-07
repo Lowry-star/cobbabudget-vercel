@@ -130,7 +130,7 @@ function RootComponent() {
 
   useEffect(() => {
     const key = "cobba:last-activity";
-    const timeout = 10 * 60 * 1000;
+    const timeout = 5 * 60 * 1000;
     let signedIn = false;
     let expiring = false;
     let lastActivity = Date.now();
