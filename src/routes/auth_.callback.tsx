@@ -24,27 +24,36 @@ function AuthCallback() {
 
   useEffect(() => {
     let active = true;
+
     async function completeSignIn() {
       if (error) {
         setMessage(errorDescription || "Google sign-in was cancelled or could not be completed.");
         return;
       }
-      for (let attempt = 0; attempt < 20; attempt += 1) {
-        const { data, error: sessionError } = await supabase.auth.getSession();
-        if (sessionError) {
-          setMessage(sessionError.message);
-          return;
-        }
-        if (data.session) {
-          if (active) await navigate({ to: safePath(redirectTo), replace: true });
-          return;
-        }
-        await new Promise((resolve) => window.setTimeout(resolve, 150));
+
+      const code = new URL(window.location.href).searchParams.get("code");
+      if (!code) {
+        setMessage("Google returned without a sign-in code. Please try signing in again.");
+        return;
       }
-      setMessage("Google returned to COBBA Budget, but no session was created. Please try signing in again.");
+
+      const { data, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+      if (exchangeError) {
+        setMessage(exchangeError.message);
+        return;
+      }
+      if (!data.session) {
+        setMessage("Google returned, but Supabase did not create a session. Please try signing in again.");
+        return;
+      }
+
+      if (active) await navigate({ to: safePath(redirectTo), replace: true });
     }
+
     void completeSignIn();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [error, errorDescription, navigate, redirectTo]);
 
   return (
@@ -58,4 +67,4 @@ function AuthCallback() {
       </div>
     </main>
   );
-            }
+}
