@@ -1,3 +1,12 @@
+type FeatureTable<T, RequiredKeys extends keyof T> = {
+  Row: T;
+  Insert: Pick<T, RequiredKeys> & Partial<T>;
+  Update: Partial<T>;
+  Relationships: [];
+};
+export type Goal = { id: string; user_id: string; name: string; target: number; saved: number; target_date: string | null; created_at: string };
+export type Recurring = { id: string; user_id: string; name: string; amount: number; category_name: string; bucket: string; due_day: number; start_month: string; active: boolean; created_at: string };
+export type Reminder = { user_id: string; enabled: boolean; hour: number; review_day: number; last_daily: string | null; last_review: string | null };
 export type Json =
   | string
   | number
@@ -14,6 +23,10 @@ export type Database = {
   }
   public: {
     Tables: {
+      savings_goals: FeatureTable<Goal, "name" | "target">;
+      recurring_expenses: FeatureTable<Recurring, "name" | "amount" | "category_name" | "bucket" | "due_day" | "start_month">;
+      reminder_settings: FeatureTable<Reminder, "user_id">;
+      recurring_runs: FeatureTable<{user_id:string;month_id:string;recurring_id:string}, "month_id" | "recurring_id">;
       budget_categories: {
         Row: {
           bucket: string
@@ -150,7 +163,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      apply_recurring_expenses: { Args: { p_month: string }; Returns: number };
+      contribute_to_goal: { Args: { p_id: string; p_amount: number }; Returns: undefined };
+      delete_my_account: { Args: Record<string, never>; Returns: undefined };
+      budget_report: { Args: Record<string, never>; Returns: {month:string;salary:number;spent:number;planned:number}[] };
     }
     Enums: {
       [_ in never]: never
