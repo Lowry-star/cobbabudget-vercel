@@ -2,9 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/budget/Logo";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({ meta: [
+  head: () => ({ links: [{ rel: "canonical", href: "https://budget.cobbaitconsult.com/privacy" }], meta: [
     { title: "Privacy Policy — COBBA Budget" },
     { name: "description", content: "How COBBA Budget collects, uses, stores, and shares your information." },
+    { name: "robots", content: "index, follow" },
   ] }),
   component: PrivacyPolicy,
 });

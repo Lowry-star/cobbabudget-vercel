@@ -27,6 +27,7 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — COBBA Budget" },
+      { name: "robots", content: "noindex, nofollow" },
       { name: "description", content: "Sign in or create your COBBA Budget account to plan your salary." },
       { property: "og:title", content: "Sign in — COBBA Budget" },
       { property: "og:description", content: "Sign in or create your COBBA Budget account." },
