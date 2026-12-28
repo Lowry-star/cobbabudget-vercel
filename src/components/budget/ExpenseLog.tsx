@@ -45,7 +45,7 @@ export function ExpenseLog({
   expenses: ExpenseRow[];
   currency: string;
   onAdd: (input: { category_id: string; amount: number; note: string; spent_on: string }) => Promise<unknown>;
-  onDelete: (id: string) => void;
+  onDelete: (expense: ExpenseRow) => void;
   adding: boolean;
 }) {
   const [amount, setAmount] = useState("");
@@ -101,7 +101,7 @@ export function ExpenseLog({
                 placeholder="0.00"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="figure h-10 bg-card pl-10"
+                className="figure h-10 bg-card pl-14"
               />
             </div>
           </div>
@@ -194,7 +194,7 @@ export function ExpenseLog({
                       </div>
                       <span className="figure text-sm font-medium">−{formatMoney(e.amount, currency)}</span>
                       <button
-                        onClick={() => onDelete(e.id)}
+                        onClick={() => onDelete(e)}
                         aria-label="Delete expense"
                         className="rounded-md p-1.5 text-muted-foreground opacity-50 transition hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
                       >

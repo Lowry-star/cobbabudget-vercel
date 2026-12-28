@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { CalendarPlus, Copy, LayoutList, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -46,6 +47,10 @@ export function StartMonth({
 
   function submit(e: FormEvent) {
     e.preventDefault();
+    if (amount <= 0) {
+      toast.error("Enter your take-home salary, for example 2500");
+      return;
+    }
     const lines =
       choice === "copy" && previous
         ? previous.categories

@@ -70,7 +70,9 @@ function AuthPage() {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}${next}` },
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback?redirect=${encodeURIComponent(next)}`,
+          },
         });
         if (error) throw error;
         if (data.session) navigate({ to: next, replace: true });

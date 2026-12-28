@@ -49,7 +49,7 @@ const sections = [
     title: "Storage and security",
     paragraphs: [
       "Budget records are associated with your account. The database uses access policies designed to prevent users from accessing another user’s budget records.",
-      "We use HTTPS to protect information in transit. Access controls and automatic logout after 10 minutes of inactivity provide additional protection. No online service can guarantee absolute security.",
+      "We use HTTPS to protect information in transit. Access controls and automatic logout after 5 minutes of inactivity provide additional protection. No online service can guarantee absolute security.",
       "Service providers may process information in countries outside your country of residence.",
     ],
   },

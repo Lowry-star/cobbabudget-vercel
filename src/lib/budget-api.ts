@@ -163,6 +163,7 @@ export async function addExpense(input: {
   amount: number;
   note: string;
   spent_on: string;
+  recurring_id?: string | null;
 }) {
   const { error } = await supabase.from("expenses").insert(input);
   if (error) throw error;

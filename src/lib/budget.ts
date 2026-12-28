@@ -171,12 +171,15 @@ export function formatMoney(amount: number, currency: string, opts: { compact?: 
       currencyDisplay: "narrowSymbol",
       notation: opts.compact ? "compact" : "standard",
       maximumFractionDigits: opts.compact ? 1 : 2,
-      minimumFractionDigits: 0,
+      minimumFractionDigits: opts.compact || Number.isInteger(amount) ? 0 : 2,
     }).format(amount);
   } catch {
     return `${currency} ${amount.toFixed(2)}`;
   }
 }
+
+/** Largest amount the database columns, numeric(14,2), can hold. */
+export const MAX_AMOUNT = 999_999_999_999.99;
 
 /** Reads what someone typed ("2,500.50", " 300 ") as a non-negative amount, or null. */
 export function parseAmount(input: string): number | null {
@@ -184,7 +187,7 @@ export function parseAmount(input: string): number | null {
   if (cleaned === "") return null;
   if (!/^\d*\.?\d*$/.test(cleaned)) return null;
   const n = Number(cleaned);
-  return Number.isFinite(n) ? round2(n) : null;
+  return Number.isFinite(n) && n <= MAX_AMOUNT ? round2(n) : null;
 }
 
 export function currencySymbol(currency: string): string {
@@ -201,5 +204,8 @@ export function currencySymbol(currency: string): string {
 }
 
 export function formatPlain(amount: number): string {
-  return amount.toLocaleString("en", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  return amount.toLocaleString("en", {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
 }

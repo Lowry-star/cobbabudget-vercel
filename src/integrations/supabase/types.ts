@@ -100,6 +100,7 @@ export type Database = {
           id: string
           month_id: string
           note: string
+          recurring_id: string | null;
           spent_on: string
           user_id: string
         }
@@ -110,6 +111,7 @@ export type Database = {
           id?: string
           month_id: string
           note?: string
+          recurring_id?: string | null;
           spent_on?: string
           user_id?: string
         }
@@ -120,6 +122,7 @@ export type Database = {
           id?: string
           month_id?: string
           note?: string
+          recurring_id?: string | null;
           spent_on?: string
           user_id?: string
         }

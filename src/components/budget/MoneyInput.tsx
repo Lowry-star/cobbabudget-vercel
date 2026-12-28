@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { formatPlain, parseAmount } from "@/lib/budget";
 
@@ -23,6 +24,7 @@ export function MoneyInput({ value, onCommit, className, id, ...rest }: Props) {
     setFocused(false);
     const n = parseAmount(draft);
     if (n === null) {
+      if (draft.trim() !== "") toast.error("That amount isn't valid, so the old one was kept");
       setDraft(formatPlain(value));
       return;
     }

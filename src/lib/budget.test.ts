@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   applySplitRule,
+  formatMoney,
+  formatPlain,
   getRule,
   parseAmount,
   ruleTargets,
@@ -76,4 +78,20 @@ describe("helpers", () => {
     expect(parseAmount("2,500.50")).toBe(2500.5);
     expect(parseAmount("abc")).toBeNull();
   });
+});
+
+describe("amount limits", () => {
+  it("rejects amounts the database cannot store", () => {
+    expect(parseAmount("999999999999.99")).toBe(999999999999.99);
+    expect(parseAmount("1000000000000")).toBeNull();
+  });
+  it("rejects amounts that are not numbers", () => {
+    for (const bad of ["12abc", "-5", ".", "1.2.3"]) expect(parseAmount(bad)).toBeNull();
+  });
+});
+
+it("shows pesewas with two digits, and whole amounts without any", () => {
+  expect(formatMoney(120.5, "USD")).toBe("$120.50");
+  expect(formatMoney(1500, "USD")).toBe("$1,500");
+  expect(formatPlain(120.5)).toBe("120.50");
 });

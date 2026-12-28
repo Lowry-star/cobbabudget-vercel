@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import { Plus, Trash2, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -207,8 +208,15 @@ function AddCategory({ bucket, label, onAdd }: { bucket: Bucket; label: string; 
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    const n = parseAmount(amount) ?? 0;
-    if (!name.trim()) return;
+    const n = amount.trim() === "" ? 0 : parseAmount(amount);
+    if (n === null) {
+      toast.error("Enter the amount as a number, for example 250");
+      return;
+    }
+    if (!name.trim()) {
+      toast.error("Give the category a name");
+      return;
+    }
     onAdd(bucket, name.trim(), n);
     setName("");
     setAmount("");

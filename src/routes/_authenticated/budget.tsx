@@ -30,6 +30,7 @@ import {
   updateCategory,
   updateSalary,
   type CategoryRow,
+  type ExpenseRow,
 } from "@/lib/budget-api";
 
 export const Route = createFileRoute("/_authenticated/budget")({
@@ -129,7 +130,44 @@ function BudgetPage() {
   function confirmDelete(c: CategoryRow) {
     const used = bundle?.expenses.some((e) => e.category_id === c.id);
     if (used && !window.confirm(`Delete "${c.name}"? Its logged expenses will be removed too.`)) return;
-    remove.mutate(c.id);
+    remove.mutate(c.id, {
+      onSuccess: () => {
+        if (used) return;
+        toast.success(`Deleted "${c.name}"`, {
+          action: {
+            label: "Undo",
+            onClick: () =>
+              add.mutate({
+                month_id: c.month_id,
+                name: c.name,
+                bucket: c.bucket,
+                planned: c.planned,
+                position: c.position,
+              }),
+          },
+        });
+      },
+    });
+  }
+
+  function deleteWithUndo(e: ExpenseRow) {
+    unspend.mutate(e.id, {
+      onSuccess: () =>
+        toast.success("Expense deleted", {
+          action: {
+            label: "Undo",
+            onClick: () =>
+              spend.mutate({
+                month_id: e.month_id,
+                category_id: e.category_id,
+                amount: e.amount,
+                note: e.note,
+                spent_on: e.spent_on,
+                ...(e.recurring_id ? { recurring_id: e.recurring_id } : {}),
+              }),
+          },
+        }),
+    });
   }
 
   const summary = bundle
@@ -211,7 +249,7 @@ function BudgetPage() {
                   currency={currency}
                   adding={spend.isPending}
                   onAdd={(input) => spend.mutateAsync({ ...input, month_id: bundle.month.id })}
-                  onDelete={(id) => unspend.mutate(id)}
+                  onDelete={deleteWithUndo}
                 />
               </div>
             </div>
