@@ -1,11 +1,14 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
-const auth = vi.hoisted(() => ({ exchangeCodeForSession: vi.fn(), verifyOtp: vi.fn() }));
+const auth = vi.hoisted(() => ({ exchangeCodeForSession: vi.fn(), verifyOtp: vi.fn(), getSession: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth } }));
 import { completeAuthLink } from "./auth-links";
 
 const session = { data: { session: { access_token: "t" } }, error: null };
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  auth.getSession.mockResolvedValue({ data: { session: null } });
+});
 
 it("exchanges a one-time code only once, even if the page runs its effect twice", async () => {
   auth.exchangeCodeForSession.mockResolvedValue(session);

@@ -1,7 +1,14 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { Receipt, Trash2 } from "lucide-react";
+import { Pencil, Receipt, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -13,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { BUCKETS, currencySymbol, formatMoney, parseAmount } from "@/lib/budget";
+import { BUCKETS, currencySymbol, formatMoney, formatPlain, monthLabel, parseAmount } from "@/lib/budget";
 import type { CategoryRow, ExpenseRow } from "@/lib/budget-api";
 import { cn } from "@/lib/utils";
 
@@ -31,12 +38,177 @@ function lastDay(monthKey: string) {
   return `${monthKey}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`;
 }
 
+type ExpenseInput = { category_id: string; amount: number; note: string; spent_on: string };
+type Draft = { amount: string; categoryId: string; note: string; date: string };
+
+/** Checks what was typed; explains the first problem and returns null when it can't be saved. */
+function readDraft(draft: Draft, monthKey: string): ExpenseInput | null {
+  const amount = parseAmount(draft.amount);
+  if (!amount) {
+    toast.error("Enter how much you spent");
+    return null;
+  }
+  if (!draft.categoryId) {
+    toast.error("Pick a category");
+    return null;
+  }
+  if (draft.date < `${monthKey}-01` || draft.date > lastDay(monthKey)) {
+    toast.error(`Pick a date in ${monthLabel(monthKey)}`);
+    return null;
+  }
+  return { category_id: draft.categoryId, amount, note: draft.note.trim(), spent_on: draft.date };
+}
+
+function ExpenseFields({
+  idPrefix,
+  draft,
+  onChange,
+  monthKey,
+  categories,
+  currency,
+}: {
+  idPrefix: string;
+  draft: Draft;
+  onChange: (draft: Draft) => void;
+  monthKey: string;
+  categories: CategoryRow[];
+  currency: string;
+}) {
+  const set = (patch: Partial<Draft>) => onChange({ ...draft, ...patch });
+  return (
+    <>
+      <div className="grid grid-cols-[1fr_1.2fr] gap-3">
+        <div className="grid gap-1.5">
+          <Label htmlFor={`${idPrefix}-amount`}>Amount</Label>
+          <div className="relative">
+            <span className="figure pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+              {currencySymbol(currency)}
+            </span>
+            <Input
+              id={`${idPrefix}-amount`}
+              inputMode="decimal"
+              placeholder="0.00"
+              value={draft.amount}
+              onChange={(e) => set({ amount: e.target.value })}
+              className="figure h-10 bg-card pl-14"
+            />
+          </div>
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor={`${idPrefix}-category`}>Category</Label>
+          <Select value={draft.categoryId} onValueChange={(categoryId) => set({ categoryId })}>
+            <SelectTrigger id={`${idPrefix}-category`} className="h-10 bg-card">
+              <SelectValue placeholder="Choose…" />
+            </SelectTrigger>
+            <SelectContent>
+              {BUCKETS.map((b) => {
+                const items = categories.filter((c) => c.bucket === b.id);
+                if (!items.length) return null;
+                return (
+                  <SelectGroup key={b.id}>
+                    <SelectLabel>{b.label}</SelectLabel>
+                    {items.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                );
+              })}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="grid grid-cols-[1.4fr_1fr] gap-3">
+        <div className="grid gap-1.5">
+          <Label htmlFor={`${idPrefix}-note`}>Note</Label>
+          <Input
+            id={`${idPrefix}-note`}
+            placeholder="Optional"
+            maxLength={120}
+            value={draft.note}
+            onChange={(e) => set({ note: e.target.value })}
+            className="h-10 bg-card"
+          />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor={`${idPrefix}-date`}>Date</Label>
+          <Input
+            id={`${idPrefix}-date`}
+            type="date"
+            required
+            min={`${monthKey}-01`}
+            max={lastDay(monthKey)}
+            value={draft.date}
+            onChange={(e) => set({ date: e.target.value })}
+            className="h-10 bg-card"
+          />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function EditExpense({
+  expense,
+  monthKey,
+  categories,
+  currency,
+  onSave,
+  onClose,
+}: {
+  expense: ExpenseRow;
+  monthKey: string;
+  categories: CategoryRow[];
+  currency: string;
+  onSave: (input: ExpenseInput) => Promise<unknown>;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState<Draft>({
+    amount: formatPlain(expense.amount),
+    categoryId: expense.category_id,
+    note: expense.note,
+    date: expense.spent_on,
+  });
+  const [saving, setSaving] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const input = readDraft(draft, monthKey);
+    if (!input) return;
+    setSaving(true);
+    try {
+      await onSave(input);
+      toast.success("Expense updated");
+      onClose();
+    } catch {
+      // The mutation reports the failure; keep the form open so it can be retried.
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="grid gap-3">
+      <ExpenseFields idPrefix="edit" draft={draft} onChange={setDraft} monthKey={monthKey} categories={categories} currency={currency} />
+      <div className="mt-2 flex justify-end gap-2">
+        <Button type="button" variant="ghost" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit" variant="ink" disabled={saving}>
+          {saving ? "Saving…" : "Save changes"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 export function ExpenseLog({
   monthKey,
   categories,
   expenses,
   currency,
   onAdd,
+  onEdit,
   onDelete,
   adding,
 }: {
@@ -44,14 +216,13 @@ export function ExpenseLog({
   categories: CategoryRow[];
   expenses: ExpenseRow[];
   currency: string;
-  onAdd: (input: { category_id: string; amount: number; note: string; spent_on: string }) => Promise<unknown>;
+  onAdd: (input: ExpenseInput) => Promise<unknown>;
+  onEdit: (id: string, input: ExpenseInput) => Promise<unknown>;
   onDelete: (expense: ExpenseRow) => void;
   adding: boolean;
 }) {
-  const [amount, setAmount] = useState("");
-  const [categoryId, setCategoryId] = useState<string>("");
-  const [note, setNote] = useState("");
-  const [date, setDate] = useState(defaultDate(monthKey));
+  const [draft, setDraft] = useState<Draft>(() => ({ amount: "", categoryId: "", note: "", date: defaultDate(monthKey) }));
+  const [editing, setEditing] = useState<ExpenseRow | null>(null);
 
   const byId = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
   const groups = useMemo(() => {
@@ -62,19 +233,11 @@ export function ExpenseLog({
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const n = parseAmount(amount);
-    if (!n || n <= 0) {
-      toast.error("Enter how much you spent");
-      return;
-    }
-    if (!categoryId) {
-      toast.error("Pick a category");
-      return;
-    }
+    const input = readDraft(draft, monthKey);
+    if (!input) return;
     try {
-      await onAdd({ category_id: categoryId, amount: n, note: note.trim(), spent_on: date });
-      setAmount("");
-      setNote("");
+      await onAdd(input);
+      setDraft((d) => ({ ...d, amount: "", note: "" }));
     } catch {
       // The mutation reports the failure; retain the form so it can be retried.
     }
@@ -88,73 +251,7 @@ export function ExpenseLog({
       </header>
 
       <form onSubmit={submit} className="grid gap-3 border-b bg-muted/40 px-5 py-5 sm:px-6">
-        <div className="grid grid-cols-[1fr_1.2fr] gap-3">
-          <div className="grid gap-1.5">
-            <Label htmlFor="exp-amount">Amount</Label>
-            <div className="relative">
-              <span className="figure pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                {currencySymbol(currency)}
-              </span>
-              <Input
-                id="exp-amount"
-                inputMode="decimal"
-                placeholder="0.00"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="figure h-10 bg-card pl-14"
-              />
-            </div>
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="exp-category">Category</Label>
-            <Select value={categoryId} onValueChange={setCategoryId}>
-              <SelectTrigger id="exp-category" className="h-10 bg-card">
-                <SelectValue placeholder="Choose…" />
-              </SelectTrigger>
-              <SelectContent>
-                {BUCKETS.map((b) => {
-                  const items = categories.filter((c) => c.bucket === b.id);
-                  if (!items.length) return null;
-                  return (
-                    <SelectGroup key={b.id}>
-                      <SelectLabel>{b.label}</SelectLabel>
-                      {items.map((c) => (
-                        <SelectItem key={c.id} value={c.id}>
-                          {c.name}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  );
-                })}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <div className="grid grid-cols-[1.4fr_1fr] gap-3">
-          <div className="grid gap-1.5">
-            <Label htmlFor="exp-note">Note</Label>
-            <Input
-              id="exp-note"
-              placeholder="Optional"
-              maxLength={120}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              className="h-10 bg-card"
-            />
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="exp-date">Date</Label>
-            <Input
-              id="exp-date"
-              type="date"
-              min={`${monthKey}-01`}
-              max={lastDay(monthKey)}
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="h-10 bg-card"
-            />
-          </div>
-        </div>
+        <ExpenseFields idPrefix="exp" draft={draft} onChange={setDraft} monthKey={monthKey} categories={categories} currency={currency} />
         <Button type="submit" variant="ink" disabled={adding || categories.length === 0}>
           {adding ? "Saving…" : "Add expense"}
         </Button>
@@ -194,6 +291,13 @@ export function ExpenseLog({
                       </div>
                       <span className="figure text-sm font-medium">−{formatMoney(e.amount, currency)}</span>
                       <button
+                        onClick={() => setEditing(e)}
+                        aria-label={`Edit expense: ${cat?.name ?? "Deleted category"}, ${formatMoney(e.amount, currency)}`}
+                        className="-mr-2 rounded-md p-1.5 text-muted-foreground opacity-50 transition hover:bg-muted hover:text-foreground group-hover:opacity-100"
+                      >
+                        <Pencil className="size-4" />
+                      </button>
+                      <button
                         onClick={() => onDelete(e)}
                         aria-label="Delete expense"
                         className="rounded-md p-1.5 text-muted-foreground opacity-50 transition hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100"
@@ -208,6 +312,26 @@ export function ExpenseLog({
           ))}
         </div>
       )}
+
+      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit expense</DialogTitle>
+            <DialogDescription>Dates stay within {monthLabel(monthKey)}.</DialogDescription>
+          </DialogHeader>
+          {editing && (
+            <EditExpense
+              key={editing.id}
+              expense={editing}
+              monthKey={monthKey}
+              categories={categories}
+              currency={currency}
+              onSave={(input) => onEdit(editing.id, input)}
+              onClose={() => setEditing(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

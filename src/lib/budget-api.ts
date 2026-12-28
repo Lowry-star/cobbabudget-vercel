@@ -169,6 +169,16 @@ export async function addExpense(input: {
   if (error) throw error;
 }
 
+export async function updateExpense(
+  id: string,
+  patch: { category_id: string; amount: number; note: string; spent_on: string },
+) {
+  const { data, error } = await supabase.from("expenses").update(patch).eq("id", id).select("id");
+  if (error) throw error;
+  // Updating a row that no longer exists is not an error for the database.
+  if (!data.length) throw new Error("That expense no longer exists. It may have been deleted on another device.");
+}
+
 export async function deleteExpense(id: string) {
   const { error } = await supabase.from("expenses").delete().eq("id", id);
   if (error) throw error;

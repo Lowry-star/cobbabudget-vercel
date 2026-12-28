@@ -28,6 +28,7 @@ import {
   savePlannedAmounts,
   settingsQuery,
   updateCategory,
+  updateExpense,
   updateSalary,
   type CategoryRow,
   type ExpenseRow,
@@ -94,6 +95,9 @@ function BudgetPage() {
   const add = useBudgetAction(m, addCategory);
   const plan = useBudgetAction(m, savePlannedAmounts);
   const spend = useBudgetAction(m, addExpense);
+  const correct = useBudgetAction(m, (a: { id: string; input: Parameters<typeof updateExpense>[1] }) =>
+    updateExpense(a.id, a.input),
+  );
   const unspend = useBudgetAction(m, deleteExpense);
 
   async function changeCurrency(code: string) {
@@ -249,6 +253,7 @@ function BudgetPage() {
                   currency={currency}
                   adding={spend.isPending}
                   onAdd={(input) => spend.mutateAsync({ ...input, month_id: bundle.month.id })}
+                  onEdit={(id, input) => correct.mutateAsync({ id, input })}
                   onDelete={deleteWithUndo}
                 />
               </div>
